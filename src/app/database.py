@@ -136,6 +136,7 @@ def add_file(connection: sqlite3.Connection, record: dict) -> None:
         ),
     )
 
+
 def list_files(user_id: str) -> list[sqlite3.Row]:
     with get_connection() as connection:
         return connection.execute(

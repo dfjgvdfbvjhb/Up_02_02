@@ -49,6 +49,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
+
 def normalize_username(username: str) -> str:
     normalized = username.strip()
     if not USERNAME_PATTERN.fullmatch(normalized):
