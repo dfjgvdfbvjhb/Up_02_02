@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050505">
+    <title>Clarity across every layer</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+  </head>
+
+  <body>
+    <div class="guide guide-left"></div>
+    <div class="guide guide-right"></div>
+
+    <main class="page-shell">
+      <section class="capabilities-hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <h1 id="page-title">
+            <span class="headline-mask">
+              <span class="headline-clarity">Clarity</span>
+            </span>
+          </h1>
+        </div>
+      </section>
+
+      {% if not authenticated %}
+      <section class="auth-layout" aria-label="Регистрация и вход">
+        <div class="auth-intro">
+          <span class="signal-line"></span>
+          <h2>
+            Ваши данные.<br>
+            <em>Только ваши.</em>
+          </h2>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button
+              class="auth-tab {% if auth_mode == 'login' %}active{% endif %}"
+              data-auth-tab="login"
+              role="tab"
+            >
+              Войти
+            </button>
+            <button
+              class="auth-tab {% if auth_mode == 'register' %}active{% endif %}"
+              data-auth-tab="register"
+              role="tab"
+            >
+              Регистрация
+            </button>
+          </div>
+
+          {% if auth_error %}
+          <div class="auth-error" role="alert">{{ auth_error }}</div>
+          {% endif %}
+
+          <form
+            class="auth-form {% if auth_mode != 'login' %}hidden{% endif %}"
+            data-auth-form="login"
+            action="/auth/login"
+            method="post"
+          >
+            <label>
+              Логин
+              <input
+                name="username"
+                autocomplete="username"
+                minlength="3"
+                maxlength="32"
+                required
+                placeholder="например, analyst_01"
+              >
+            </label>
+
+            <label>
+              Пароль
+              <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                placeholder="Введите пароль"
+              >
+            </label>
+
+            <button class="amber-button" type="submit">
+              Войти в хранилище
+              <span>↗</span>
+            </button>
+          </form>
+
+          <form
+            class="auth-form {% if auth_mode == 'login' %}hidden{% endif %}"
+            data-auth-form="register"
+            action="/auth/register"
+            method="post"
+          >
+            <label>
+              Логин
+              <input
+                name="username"
+                autocomplete="username"
+                minlength="3"
+                maxlength="32"
+                required
+                placeholder="например, analyst_01"
+              >
+            </label>
+
+            <label>
+              Пароль
+              <input
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="Минимум 8 символов"
+              >
+            </label>
+
+            <label>
+              Повторите пароль
+              <input
+                type="password"
+                name="password_confirm"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="Повторите пароль"
+              >
+            </label>
+
+            <button class="amber-button" type="submit">
+              Создать аккаунт
+              <span>↗</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {% else %}
+      <section class="workspace" aria-label="Личное хранилище">
+        <div class="workspace-topline">
+          <div>
+            <span class="live-dot"></span>
+            <strong>{{ username }}</strong>
+          </div>
+
+          <form action="/auth/logout" method="post">
+            <button class="logout-button" type="submit">Выйти из аккаунта</button>
+          </form>
+        </div>
+
+        <div class="workspace-grid">
+          <article class="glass-card capability-card capability-upload">
+            <div class="card-stage stage-radar" aria-hidden="true">
+              <div class="radar-orb"></div>
+              <div class="radar-ring ring-one"></div>
+              <div class="radar-ring ring-two"></div>
+              <div class="radar-ring ring-three"></div>
+              <i class="radar-dot"></i>
+            </div>
+
+            <div class="card-body">
+              <h2>Загрузка файлов</h2>
+              <p>Добавьте файл в своё защищённое хранилище.</p>
+
+              <form id="upload-form">
+                <input type="file" id="file-input" name="file" required>
+
+                <label class="file-pick" for="file-input">
+                  <span id="selected-file">Выбрать файл</span>
+                  <b>+</b>
+                </label>
+
+                <button class="amber-button" type="submit">
+                  Загрузить
+                  <span>↗</span>
+                </button>
+
+                <div id="message" class="message" role="status"></div>
+              </form>
+            </div>
+          </article>
+
+          <article class="glass-card capability-card">
+            <div class="card-stage stage-chart" aria-hidden="true">
+              <div class="cylinder cylinder-one"></div>
+              <div class="cylinder cylinder-two"></div>
+              <div class="sphere sphere-one"></div>
+              <div class="sphere sphere-two"></div>
+              <i class="chart-dash dash-one"></i>
+              <i class="chart-dash dash-two"></i>
+              <i class="chart-dash dash-three"></i>
+            </div>
+
+            <div class="card-body">
+              <h2>Хранилище</h2>
+              <p>Контролируйте доступное место и объём сохранённых данных.</p>
+
+              <div class="metric-line">
+                <span>Использовано</span>
+                <strong>{{ (used_bytes / quota_bytes * 100)|round(1) }}%</strong>
+              </div>
+
+              <div class="metric-track">
+                <span style="width: {{ [used_bytes / quota_bytes * 100, 100]|min }}%"></span>
+              </div>
+
+              <small>{{ used_bytes }} / {{ quota_bytes }} байт</small>
+            </div>
+          </article>
+
+          <article class="glass-card capability-card">
+            <div class="card-stage stage-report" aria-hidden="true">
+              <div class="sheet sheet-back"></div>
+              <div class="sheet sheet-mid"></div>
+              <div class="sheet sheet-front">
+                <i></i>
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h2>Файлы</h2>
+              <p>Все загруженные файлы находятся в вашем личном разделе.</p>
+
+              <div class="file-summary">
+                <span>{{ files|length }}</span>
+                <div>
+                  <b>Файлов сохранено</b>
+                  <small>Доступно только вам</small>
+                </div>
+              </div>
+
+              <a class="text-link" href="#file-list">
+                Открыть список
+                <span>↘</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <section class="files-index" id="file-list">
+          <div class="index-heading">
+            <div>
+              <h2>Файлы</h2>
+            </div>
+            <span class="count-badge">{{ files|length }} шт.</span>
+          </div>
+
+          <div id="delete-message" class="message error" role="status"></div>
+          {% if files %}
+          <div class="file-list">
+            {% for file in files %}
+            <article class="file-card" data-file-id="{{ file.id }}">
+              <div class="extension-logo ext-{{ file.extension[1:] }}">
+                {{ file.extension[1:]|upper }}
+              </div>
+
+              <div class="file-details">
+                <strong title="{{ file.original_name }}">{{ file.original_name }}</strong>
+                <span>{{ file.mime_type }} · {{ file.size_bytes }} bytes</span>
+              </div>
+
+              <a class="icon-link" href="{{ file.download_url }}" title="Скачать">↓</a>
+              <button class="delete-button" data-delete-id="{{ file.id }}" title="Удалить">×</button>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <div class="empty-mark">⊙</div>
+            <strong>Ваш индекс пока пуст</strong>
+            <span>Добавьте первый файл через карточку Загрузка файлов.</span>
+          </div>
+          {% endif %}
+        </section>
+      </section>
+      {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', path='app.js') }}" defer></script>
+  </body>
+</html>
