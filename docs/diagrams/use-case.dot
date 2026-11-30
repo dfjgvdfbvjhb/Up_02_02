@@ -1,0 +1,17 @@
+graph UseCase {
+  graph [rankdir=LR, bgcolor=white, pad=.15, nodesep=.15];
+  node [shape=ellipse, fontname="DejaVu Sans", color="#315a76", fontsize=12];
+  edge [color="#315a76"];
+  guest [shape=plaintext, label="«актор»\nГость"];
+  user [shape=plaintext, label="«актор»\nАвторизованный\nпользователь"];
+  subgraph cluster_system {
+    label="Secure File Vault"; fontname="DejaVu Sans"; color="#315a76";
+    reg [label="Зарегистрироваться"]; login [label="Войти"];
+    inventory [label="Смотреть список и квоту"]; upload [label="Загрузить файл"];
+    download [label="Скачать свой файл"]; remove [label="Удалить свой файл"];
+    logout [label="Выйти"];
+    {rank=same; reg; login; inventory; upload; download; remove; logout;}
+  }
+  guest -- {reg login};
+  user -- {inventory upload download remove logout};
+}

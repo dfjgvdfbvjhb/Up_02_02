@@ -1,0 +1,10 @@
+digraph ER {
+  graph [rankdir=LR, bgcolor=white, nodesep=.45, pad=.18];
+  node [shape=record, style=filled, fillcolor="#eaf3fc", color="#315a76", fontname="DejaVu Sans", fontsize=13];
+  edge [color="#315a76", fontname="DejaVu Sans", fontsize=11];
+  users [label="{users|username · PK\lpassword_hash\lcreated_at\l}"];
+  sessions [label="{sessions|token · PK\lusername · FK\lcreated_at\lexpires_at\l}"];
+  files [label="{files|id · PK\luser_id · FK\loriginal_name\lextension\lmime_type\lsize_bytes\lcreated_at\l}"];
+  users -> sessions [label="1 : 0..*\nCASCADE"];
+  users -> files [label="1 : 0..*\nRESTRICT"];
+}

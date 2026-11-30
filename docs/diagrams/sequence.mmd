@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor U as Пользователь
+    participant A as FastAPI / ASGI
+    participant V as Валидация
+    participant S as Хранилище / SQLite
+    U->>A: Отправить multipart-запрос
+    A->>A: Применить лимит тела до разбора
+    A->>S: Проверить cookie-сессию
+    A->>V: Проверить размер, расширение и MIME
+    alt Тело, сессия или файл не прошли проверку
+        A-->>U: HTTP 413 / 401 / 400
+    else Проверки пройдены
+        A->>S: BEGIN IMMEDIATE, проверить квоту
+        alt Недостаточно места
+            S-->>A: Откат без сохранения
+            A-->>U: HTTP 413
+        else Квота доступна
+            S->>S: Сохранить файл и метаданные, commit
+            S-->>A: Метаданные
+            A-->>U: HTTP 201; интерфейс обновляет список
+        end
+    end
