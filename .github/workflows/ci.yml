@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Build check (compile Python)
+        run: python -m compileall -q src tests run.py
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Lint
+        run: python -m ruff check src tests run.py
+      - name: Format check
+        run: python -m ruff format --check src tests run.py
+      - name: Full pytest suite (including startup smoke) and coverage
+        run: |
+          mkdir -p artifacts
+          export FILE_STORAGE_DATA_DIR="$RUNNER_TEMP/file-storage-test-data"
+          python -m pytest --junitxml=artifacts/junit.xml \
+            --cov=app --cov-report=term-missing \
+            --cov-report=xml:artifacts/coverage.xml \
+            --cov-report=html:artifacts/htmlcov 2>&1 | tee artifacts/pytest.log
+      - name: Generate coverage badge
+        run: coverage-badge -o artifacts/coverage.svg
+      - name: Upload test results and coverage
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 30
